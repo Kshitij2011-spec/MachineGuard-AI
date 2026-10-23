@@ -250,13 +250,37 @@ To fulfill academic transparency requirements, MachineGuard AI includes an inter
 
 ---
 
-## 19. Web Application
+## 19. Web Application & Interactive Learning Laboratory
 
-Built with **React 18, Vite, TypeScript, and Tailwind CSS**:
-* **Real-time Diagnostic Dashboard**: Immediate probability gauge, risk level classification, and actionable prescriptive engineering recommendations.
+The frontend incorporates two seamlessly integrated modes:
+
+### A. Real-Time Industrial Predictor (`#/app`)
+* **Real-time Diagnostic Dashboard**: Immediate failure probability gauge, risk level classification, and actionable prescriptive engineering recommendations.
 * **Model Performance Suite**: Displays final test metrics, 5-fold cross-validation tables, model comparison (Baseline vs LR vs RF), and feature importance distributions.
 * **Random Forest Tree Explorer**: Visual canvas inspecting constituent decision trees with pan, zoom, depth filtering, and node breakdown.
 * **Accessible Engineering UX**: Strict dark/light slate palette, high-contrast badges, keyboard accessibility, and responsive layouts.
+
+### B. Interactive Project Explorer: "From Raw Data to Intelligent Predictions" (`#/learn`)
+A 13-chapter visual machine learning laboratory and interactive walkthrough built for students, educators, and college viva defense:
+* **Chapter 1: The Problem We Are Solving**: Interactive comparison of Reactive, Preventive, and Predictive maintenance paradigms with real-world cost trade-offs.
+* **Chapter 2: Understanding the Dataset**: Interactive dataset explorer featuring 22 authentic rows from `ai4i2020.csv` (normal & multiple failure modes), class distribution toggles (96.61% vs 3.39%), and an accuracy paradox simulator.
+* **Chapter 3: Data Preprocessing & Target Leakage**: Real-world "student test cheat sheet" analogy, 14-column interactive classification sandbox (identifying identifiers, post-failure leakage flags, features, and targets), and strict training-split standardization.
+* **Chapter 4: Feature Engineering Lab**: Live interactive calculator computing thermodynamic $\Delta T$, mechanical spindle power ($P_{\text{mech}}$ in kW), and wear-load with real-time formula substitutions, preset machine stress scenarios, and ablation impact comparison.
+* **Chapter 5: How Training & Testing Work**: Interactive 70/15/15 dataset partition visualizer, stratified splitting balance demonstrations, and the serialized joblib artifact deployment lifecycle.
+* **Chapter 6: Understanding the Models Visually**: Visual first-principles explanations of Logistic Regression (interactive sigmoid simulator), Decision Trees (step-through binary splitting based on Gini impurity), and Random Forest (150-tree majority voting consensus simulator).
+* **Chapter 7: Why We Selected Random Forest**: Interactive ablation bar chart comparing verified validation F1-scores across four configurations, 5-fold cross-validation stability analysis, and hyperparameter deep-dives.
+* **Chapter 8: Understanding Evaluation Metrics**: Mathematical definitions of Accuracy, Precision, Recall, F1-Score, ROC-AUC, and PR-AUC with the project's reported test confusion matrix (1,440 TN, 9 FP, 9 FN, 42 TP) and an interactive live confusion matrix sandbox.
+* **Chapter 9: The Classification Threshold Lab**: Interactive probability-to-decision threshold slider illustrating the precision-recall trade-off, comparing the default $\tau = 0.50$ ($F_1 = 0.8155$) against the tuned $\tau = 0.56$ ($F_1 = 0.8367$).
+* **Chapter 10: End-to-End Prediction Architecture**: 8-step system lifecycle walkthrough with a clickable full-system architecture diagram and a live test console capable of querying the deployed Render backend with graceful simulation fallback.
+* **Chapter 11: Feature Importance Analysis**: Interactive horizontal bar chart of the model's actual Gini importance distribution (Rotational Speed: 20.10%, Mechanical Power: 19.43%, Torque: 18.14%, etc.) with an explicit correlation vs. causation disclaimer.
+* **Chapter 12: Limitations & Real-World Use**: Transparent breakdown of synthetic dataset constraints, sensor drift, and an interactive "Would you deploy this tomorrow?" ethical and industrial decision scenario.
+* **Chapter 13: Viva Preparation & Project Defence**: 26 structured viva questions with simple analogies, technical examiner answers, common examiner trap warnings, a random quiz mode, and an exportable personalized revision list.
+* **Presentation Mode**: Fullscreen presenter layout offering a **5-minute Quick Walkthrough** and a **12–15 minute Complete Viva Defense** with built-in presenter notes and interactive demos.
+* **Project Knowledge Map**: Clickable topological concept graph connecting all 10 project milestones from raw data to real-time inference.
+
+### Authentic Data vs Educational Simulations
+* **Authentic Data & Artifacts**: The dataset rows in Chapter 2, validation ablation F1-scores in Chapter 7, test confusion matrix and metrics in Chapter 8, feature importances in Chapter 11, and the model hyperparameters are verified against the repository's serialized artifacts (`metadata.json`, `metrics.json`, `ai4i2020.csv`).
+* **Educational Simulations**: The sigmoid playground (Chapter 6), toy decision tree (Chapter 6), 5-tree voting consensus (Chapter 6), editable confusion matrix sandbox (Chapter 8), and the educational threshold slider (Chapter 9) are illustrative simulations designed to teach underlying statistical concepts without modifying the trained model.
 
 ---
 
@@ -280,7 +304,39 @@ Automated testing across unit, integration, and end-to-end suites:
 
 ---
 
-## 22. Deployment
+---
+
+## 22. Local Development & Quickstart
+
+### Prerequisites
+* Python 3.11+
+* Node.js 18+ and npm
+
+### 1. Run the Frontend (Vite + React)
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Open [http://localhost:5173](http://localhost:5173) in your browser:
+* Toggle between **Interactive Explorer** (`#/learn`) and **Live Predictor** (`#/app`) using the top navigation bar.
+* Use the Presentation Mode button (or press `P`) to trigger the 5-minute or 12-minute viva presentation.
+* Explore the clickable 10-node **Project Knowledge Map**.
+
+### 2. Run the Backend (FastAPI + Uvicorn)
+```bash
+# In project root:
+python -m venv venv
+venv\Scripts\activate       # Windows
+# source venv/bin/activate  # macOS / Linux
+pip install -r backend/requirements.txt
+uvicorn backend.app.main:app --reload --port 8000
+```
+API Documentation will be available at [http://localhost:8000/docs](http://localhost:8000/docs).
+
+---
+
+## 23. Deployment
 
 * **Backend**: Hosted on **Render** as a Python 3 web service (`https://machineguard-ai-backend.onrender.com`).
   - Command: `uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT`

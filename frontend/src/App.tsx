@@ -11,7 +11,21 @@ import { api } from "./lib/api";
 import { DEFAULT_INPUT } from "./lib/constants";
 import { HealthStatus, MachineInputData, ModelInfo, PredictionResult } from "./types/api";
 
+import { ProjectExplorer } from "./components/explorer/ProjectExplorer";
+import { BookOpen } from "lucide-react";
+
 export const App: React.FC = () => {
+  // Routing mode: "explorer" (educational interactive explorer) vs "live" (original MachineGuard AI live tool)
+  const [viewMode, setViewMode] = useState<"explorer" | "live">(() => {
+    if (typeof window !== "undefined") {
+      const hash = window.location.hash.toLowerCase();
+      const path = window.location.pathname.toLowerCase();
+      if (hash.includes("app") || path.includes("/app")) return "live";
+      if (hash.includes("learn") || hash.includes("explorer") || path.includes("/learn")) return "explorer";
+    }
+    return "explorer"; // Default to the interactive learning explorer
+  });
+
   const [health, setHealth] = useState<HealthStatus | null>(null);
   const [healthLoading, setHealthLoading] = useState<boolean>(true);
 
@@ -24,6 +38,29 @@ export const App: React.FC = () => {
   const [prediction, setPrediction] = useState<PredictionResult | null>(null);
   const [predictLoading, setPredictLoading] = useState<boolean>(false);
   const [predictError, setPredictError] = useState<string | null>(null);
+
+  // Sync hash changes and set default hash if empty
+  useEffect(() => {
+    if (typeof window !== "undefined" && !window.location.hash) {
+      window.location.hash = "#/learn";
+    }
+
+    const handleHashChange = () => {
+      const hash = window.location.hash.toLowerCase();
+      if (hash.includes("app")) setViewMode("live");
+      else if (hash.includes("learn") || hash.includes("explorer")) setViewMode("explorer");
+    };
+
+    window.addEventListener("hashchange", handleHashChange);
+    return () => window.removeEventListener("hashchange", handleHashChange);
+  }, []);
+
+  const handleModeChange = (mode: "explorer" | "live") => {
+    setViewMode(mode);
+    if (typeof window !== "undefined") {
+      window.location.hash = mode === "explorer" ? "#/learn" : "#/app";
+    }
+  };
 
   const fetchHealth = async () => {
     setHealthLoading(true);
@@ -82,14 +119,37 @@ export const App: React.FC = () => {
     setPredictError(null);
   };
 
+  // If in interactive learning explorer mode:
+  if (viewMode === "explorer") {
+    return <ProjectExplorer onSwitchToLiveApp={() => handleModeChange("live")} />;
+  }
+
+  // Otherwise, render the original live application view:
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 font-sans">
-      {/* Primary Header */}
+      {/* Primary Header with Mode Switcher */}
       <Header
         health={health}
         loading={healthLoading}
         onRefreshHealth={fetchHealth}
+        viewMode={viewMode}
+        onViewModeChange={handleModeChange}
       />
+
+      {/* Banner linking back to Explorer */}
+      <div className="bg-blue-600 text-white text-xs px-4 py-2 text-center font-medium shadow-xs flex items-center justify-center gap-2">
+        <BookOpen className="w-3.5 h-3.5" />
+        <span>
+          Studying this project for coursework or viva? Explore the{" "}
+          <button
+            type="button"
+            onClick={() => handleModeChange("explorer")}
+            className="underline font-bold hover:text-blue-100"
+          >
+            Interactive Learning Explorer & Viva Prep Lab →
+          </button>
+        </span>
+      </div>
 
       <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-6 sm:px-6">
         {/* Compact Page Introduction */}

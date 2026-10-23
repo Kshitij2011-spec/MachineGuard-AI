@@ -1,6 +1,9 @@
 import { HealthStatus, MachineInputData, ModelInfo, PredictionResult, RandomForestTreeResponse } from "../types/api";
 
-const BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:8000").replace(/\/$/, "");
+const BASE_URL = (
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.DEV ? "http://localhost:8000" : "https://machineguard-ai-backend.onrender.com")
+).replace(/\/$/, "");
 
 class ApiError extends Error {
   statusCode?: number;
