@@ -1,16 +1,38 @@
-# MachineGuard AI — AI-Based Predictive Maintenance of Industrial Machines
+<div align="center">
 
-> **Educational Prototype Notice:**  
-> Educational prototype trained on the AI4I 2020 synthetic predictive-maintenance benchmark. Results are not validated for deployment on real industrial machinery.
+# MachineGuard AI
 
-[![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.13-blue.svg)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-009688.svg)](https://fastapi.tiangolo.com)
-[![React](https://img.shields.io/badge/React-18-61DAFB.svg)](https://react.dev/)
-[![Scikit-Learn](https://img.shields.io/badge/scikit--learn-1.4+-F7931E.svg)](https://scikit-learn.org/)
-[![Vite](https://img.shields.io/badge/Vite-6.0+-646CFF.svg)](https://vitejs.dev/)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+**Predictive maintenance with leakage-aware evaluation, reproducible metrics, and an interactive inference dashboard.**
 
----
+![ML: Random Forest](https://img.shields.io/badge/ML-Random%20Forest-f7931e?style=flat-square&logo=scikitlearn&logoColor=white) ![ROC--AUC: 0.9876](https://img.shields.io/badge/ROC--AUC-0.9876-238636?style=flat-square) ![F1: 0.8235](https://img.shields.io/badge/F1-0.8235-238636?style=flat-square) ![Dataset: 10 000 synthetic records](https://img.shields.io/badge/Dataset-10%20000%20synthetic%20records-64748b?style=flat-square)
+
+[Live demo](https://machineguard-ai-chi.vercel.app/) · [Evaluation](#12-final-test-evaluation) · [API](#20-api) · [Testing](#21-testing)
+
+</div>
+
+> [!IMPORTANT]
+> Educational prototype trained on the synthetic AI4I 2020 dataset. These benchmark results do not establish real industrial safety or production performance.
+
+## Results at a glance
+
+| Metric | Majority baseline | Selected Random Forest |
+|---|---:|---:|
+| Accuracy | 96.60% | **98.80%** |
+| Failure F1 | 0.0000 | **0.8235** |
+| PR-AUC | 0.0340 | **0.8905** |
+| ROC-AUC | 0.5000 | **0.9876** |
+
+Held-out test set: 1,500 samples, including 51 failures. The selected model correctly identified 42 failures, missed 9, and generated 9 false positives. Threshold selection was confined to validation data.
+
+```mermaid
+flowchart LR
+ A[AI4I telemetry] --> B[Leakage-aware split]
+ B --> C[Feature engineering]
+ C --> D[Train and validate]
+ D --> E[Held-out evaluation]
+ D --> F[FastAPI inference]
+ F --> G[React model explorer]
+```
 
 ## 1. Problem Statement
 
@@ -29,7 +51,7 @@ Industrial manufacturing relies heavily on computer numerical control (CNC) mill
 5. **5-Fold Stratified Cross-Validation**: Evaluate model variance and generalization stability strictly on the training partition without test or validation set contamination.
 6. **Validation-Guided Threshold Optimization**: Maximize minority-class $F_1$-score on held-out validation data rather than using the arbitrary $0.50$ decision threshold.
 7. **Constituent Decision Tree Inspection**: Provide interactive, node-by-node architectural transparency into constituent Random Forest estimators (features, split thresholds, impurities, sample counts, and class distributions).
-8. **Production-Ready Deployment**: Deliver an interactive web application, containerized FastAPI backend, and comprehensive automated test suite (pytest + Playwright E2E).
+8. **Application Deployment**: Deliver an interactive web application, containerized FastAPI backend, and comprehensive automated test suite (pytest + Playwright E2E).
 
 ---
 
@@ -187,7 +209,7 @@ Actual Failure (1)            9                 42          (Recall:      82.35%
 * **True Negatives ($TN$)**: 1,440 normal operating cycles correctly identified.
 * **False Positives ($FP$)**: Only 9 false maintenance dispatches out of 1,449 normal machines.
 * **False Negatives ($FN$)**: 9 missed failure events.
-* **True Positives ($TP$)**: 42 catastrophic machine failures successfully caught in advance.
+* **True Positives ($TP$)**: 42 synthetic failure records correctly classified.
 
 ---
 
